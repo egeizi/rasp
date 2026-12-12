@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Расписание</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #000000;
+    overflow: hidden;
+  }
+  .widget {
+    width: 100%;
+    height: 100%;
+    background: #1C1C1E;
+    border-radius: 22px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    color: #FFFFFF;
+  }
+  .left {
+    width: 46%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-right: 8px;
+  }
+  .top-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .time-tag {
+    color: #8E8E93;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .lesson-num {
+    color: #FF3B30;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .center-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: auto 0;
+  }
+  .book-icon {
+    width: 28px;
+    height: 28px;
+    fill: #FF3B30;
+  }
+  .subject {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #FFFFFF;
+    word-break: break-word;
+  }
+  .next-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .next-badge {
+    min-width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #FF3B30;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+  .next-text {
+    font-size: 11px;
+    color: #8E8E93;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .right {
+    width: 54%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    border-left: 1px solid #2C2C2E;
+    padding-left: 12px;
+  }
+  .row {
+    font-size: 11.5px;
+    line-height: 1.28;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .past { color: #636366; }
+  .active { color: #FF3B30; font-weight: 700; }
+  .future { color: #FFFFFF; }
+</style>
+</head>
+<body>
+<div class="widget">
+  <div class="left">
+    <div class="top-meta">
+      <span class="time-tag" id="l-time">--:--</span>
+      <span class="lesson-num" id="l-num">УРОК</span>
+    </div>
+    <div class="center-info">
+      <svg class="book-icon" viewBox="0 0 24 24">
+        <path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/>
+      </svg>
+      <div class="subject" id="l-name">Загрузка...</div>
+    </div>
+    <div class="next-box">
+      <div class="next-badge" id="l-badge">-</div>
+      <div class="next-text" id="l-next">Следующий: —</div>
+    </div>
+  </div>
+  <div class="right" id="list"></div>
+</div>
+
+<script>
+const schedule = {
+  1: [
+    { start: "08:30", end: "09:00", name: "Разг. о важном" },
+    { start: "09:30", end: "10:10", name: "Программир." },
+    { start: "10:30", end: "11:10", name: "Алгебра" },
+    { start: "11:30", end: "12:10", name: "Геометрия" },
+    { start: "12:20", end: "13:00", name: "ОБЗР" },
+    { start: "13:20", end: "14:00", name: "Химия" },
+    { start: "14:20", end: "15:00", name: "Литература" },
+    { start: "15:30", end: "17:00", name: "Введ. в спец." }
+  ],
+  2: [
+    { start: "09:30", end: "10:10", name: "Англ. язык" },
+    { start: "10:30", end: "11:10", name: "Обществозн." },
+    { start: "11:30", end: "12:10", name: "Алгебра" },
+    { start: "12:20", end: "13:00", name: "Русский язык" },
+    { start: "13:20", end: "14:00", name: "География" },
+    { start: "14:20", end: "15:00", name: "История" },
+    { start: "15:10", end: "15:50", name: "Информатика" },
+    { start: "16:00", end: "16:40", name: "Проект. деят." }
+  ],
+  3: [
+    { start: "15:20", end: "16:00", name: "Задачи с пар." }
+  ],
+  4: [
+    { start: "08:30", end: "09:10", name: "Обществозн." },
+    { start: "09:30", end: "10:10", name: "Индив. проект" },
+    { start: "10:30", end: "11:10", name: "Литература" },
+    { start: "11:30", end: "12:10", name: "Биология" },
+    { start: "12:20", end: "14:00", name: "Алгебра" },
+    { start: "14:20", end: "15:00", name: "Физика" },
+    { start: "15:30", end: "16:10", name: "Программир." }
+  ],
+  5: [
+    { start: "08:30", end: "09:10", name: "Программир." },
+    { start: "09:30", end: "10:10", name: "Информатика" },
+    { start: "10:30", end: "11:10", name: "Русский язык" },
+    { start: "11:30", end: "12:10", name: "История" },
+    { start: "12:20", end: "13:00", name: "Литература" },
+    { start: "13:20", end: "14:00", name: "Геометрия" },
+    { start: "14:20", end: "15:00", name: "Вер. и стат." },
+    { start: "15:20", end: "16:00", name: "Задачи с пар." }
+  ],
+  6: [
+    { start: "10:00", end: "13:15", name: "Группа МПА 7" }
+  ]
+};
+
+const dayNames = ["ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"];
+
+function toMin(t) {
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function update() {
+  const now = new Date();
+  let day = now.getDay();
+  const curMin = now.getHours() * 60 + now.getMinutes();
+  const isTomorrow = curMin >= 17 * 60;
+
+  if (isTomorrow) {
+    day = (day + 1) % 7;
+  }
+
+  const lessons = schedule[day] || [];
+  const timeEl = document.getElementById("l-time");
+  const numEl = document.getElementById("l-num");
+  const nameEl = document.getElementById("l-name");
+  const badgeEl = document.getElementById("l-badge");
+  const nextEl = document.getElementById("l-next");
+  const listEl = document.getElementById("list");
+  listEl.innerHTML = "";
+
+  if (!lessons.length) {
+    timeEl.textContent = isTomorrow ? "ЗАВТРА (" + dayNames[day] + ")" : dayNames[day];
+    numEl.textContent = "ВЫХОДНОЙ";
+    nameEl.textContent = "Уроков нет";
+    badgeEl.textContent = "0";
+    nextEl.textContent = "Отдых";
+    listEl.innerHTML = '<div class="row past">Занятий нет</div>';
+    return;
+  }
+
+  if (isTomorrow) {
+    timeEl.textContent = "ЗАВТРА (" + dayNames[day] + ")";
+    numEl.textContent = "1 УРОК • " + lessons[0].start;
+    nameEl.textContent = lessons[0].name;
+    if (lessons[1]) {
+      badgeEl.textContent = "2";
+      nextEl.textContent = "След: " + lessons[1].name;
+    } else {
+      badgeEl.textContent = "1";
+      nextEl.textContent = "Всего 1 урок";
+    }
+
+    lessons.forEach((l, i) => {
+      const div = document.createElement("div");
+      div.className = "row " + (i === 0 ? "active" : "future");
+      div.textContent = (i + 1) + ". " + l.name;
+      listEl.appendChild(div);
+    });
+    return;
+  }
+
+  let activeIdx = -1;
+  for (let i = 0; i < lessons.length; i++) {
+    if (curMin < toMin(lessons[i].end)) {
+      activeIdx = i;
+      break;
+    }
+  }
+
+  if (activeIdx === -1) {
+    timeEl.textContent = lessons[lessons.length - 1].end;
+    numEl.textContent = "КОНЕЦ";
+    nameEl.textContent = "Уроки всё";
+    badgeEl.textContent = "✓";
+    nextEl.textContent = "После 17:00 — завтра";
+  } else {
+    timeEl.textContent = lessons[activeIdx].start;
+    numEl.textContent = "УРОК " + (activeIdx + 1);
+    nameEl.textContent = lessons[activeIdx].name;
+    if (lessons[activeIdx + 1]) {
+      badgeEl.textContent = activeIdx + 2;
+      nextEl.textContent = "След: " + lessons[activeIdx + 1].name;
+    } else {
+      badgeEl.textContent = "!";
+      nextEl.textContent = "Последний урок";
+    }
+  }
+
+  lessons.forEach((l, i) => {
+    const div = document.createElement("div");
+    let cls = "future";
+    if (activeIdx === -1 || i < activeIdx) cls = "past";
+    else if (i === activeIdx) cls = "active";
+    div.className = "row " + cls;
+    div.textContent = (i + 1) + ". " + l.name;
+    listEl.appendChild(div);
+  });
+}
+
+update();
+setInterval(update, 30000);
+</script>
+</body>
+</html>
